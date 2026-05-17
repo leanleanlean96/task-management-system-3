@@ -1,0 +1,13 @@
+.git
+.agents
+.codex
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.venv
+__pycache__
+*.py[cod]
+htmlcov
+.coverage
+reports
+tests
