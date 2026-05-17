@@ -9,7 +9,8 @@ from src.contracts.task import Task
 
 
 def parse_jsonl(path: Path) -> Iterator[tuple[int, dict[str, Any]]]:
-    """Yield (line_number, parsed_dict) for each non-empty line of a JSONL file."""
+    """Parse JSONL file."""
+
     with path.open() as f:
         for line_num, line in enumerate(f, start=1):
             stripped = line.strip()
