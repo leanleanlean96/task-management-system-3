@@ -1,4 +1,4 @@
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 
 from src.contracts.task import Task
 from src.contracts.task_source import TaskSource
@@ -8,9 +8,9 @@ class TaskQueueIterator:
     def __init__(self, task_sources: Sequence[TaskSource]) -> None:
         self.task_sources = task_sources
         self.current_source_index = 0
-        self.current_task_iterator = None
+        self.current_task_iterator: Iterator[Task] | None = None
     
-    def __iter__(self):
+    def __iter__(self) -> "TaskQueueIterator":
         return self
     
     def __next__(self) -> Task:
@@ -19,6 +19,8 @@ class TaskQueueIterator:
                 current_source = self.task_sources[self.current_source_index]
                 self.current_task_iterator = iter(current_source.get_tasks())
             try:
+                if self.current_task_iterator is None:
+                    raise StopIteration
                 return next(self.current_task_iterator)
             except StopIteration:
                 self.current_task_iterator = None

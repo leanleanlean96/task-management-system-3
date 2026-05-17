@@ -12,8 +12,8 @@ class PriorityField:
         return getattr(instance, self.private_name)
 
     def __set__(self, instance: Any, value: int) -> None:
-        if not isinstance(value, int) and not 0 < value < 6:
+        if not isinstance(value, int) or not 0 < value < 6:
             raise InvalidTaskFieldValue(
-                f"Can't assign {value} to {self.public_name}. Value must be an integer between 0 and 6"
+                f"Can't assign {value} to {self.public_name}. Value must be an integer between 1 and 5"
             )
         setattr(instance, self.private_name, value)

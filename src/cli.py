@@ -59,7 +59,9 @@ def read(
     completed: Optional[int] = typer.Option(
         None,
         "--completed",
-        help="Filter tasks to show only completed ones",
+        help="Filter tasks by completion status: 1 completed, 0 not completed",
+        min=0,
+        max=1,
     ),
 ):
     raw_sources = _build_sources(stdin, generator, jsonl)
@@ -68,8 +70,8 @@ def read(
     if priority is not None:
         iterator = inbox.iter_tasks_by_priority(priority)
     elif completed is not None:
-        status_str = "Completed" if completed == 1 else "Not Completed"
-        iterator = inbox.iter_completed_tasks(status_str)
+        status = "Completed" if completed == 1 else "Not Completed"
+        iterator = inbox.iter_completed_tasks(status)
     else:
         iterator = inbox.iter_tasks()
 

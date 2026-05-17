@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from typing import Literal, Optional, Self
+from typing import TYPE_CHECKING, Optional, Self
 from uuid import uuid4
 
 from .descriptors.datetime_field import DateField
@@ -17,13 +17,22 @@ from .exceptions.task_exceptions import (
 class Task:
     """Base class for Tasks"""
 
-    id: str = IdField()
-    short_id: str = ShortIdField()
-    title: str = StringField()
-    description: str = StringField()
-    priority: int = PriorityField()
-    creation_date: datetime = DateField()
-    completion_date: datetime | None = DateField()
+    if TYPE_CHECKING:
+        id: str
+        short_id: str
+        title: str
+        description: str
+        priority: int
+        creation_date: datetime
+        completion_date: datetime | None
+    else:
+        id = IdField()
+        short_id = ShortIdField()
+        title = StringField()
+        description = StringField()
+        priority = PriorityField()
+        creation_date = DateField()
+        completion_date = DateField()
 
     def __init__(
         self,
@@ -32,7 +41,7 @@ class Task:
         title: str,
         description: str = "",
         priority: int,
-        creation_date: datetime,
+        creation_date: Optional[datetime],
         completion_date: Optional[datetime] = None,
     ) -> None:
 

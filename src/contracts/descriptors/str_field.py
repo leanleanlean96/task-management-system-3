@@ -12,7 +12,7 @@ class StringField:
         return getattr(instance, self.private_name)
 
     def __set__(self, instance: Any, value: str) -> None:
-        if not value or not isinstance(value, str):
+        if not isinstance(value, str) or (self.public_name == "title" and not value):
             raise InvalidTaskFieldValue(
                 f"Can't assign {value} to {self.public_name}. {value} is an invalid string"
             )

@@ -9,7 +9,7 @@ class IdField:
         self.public_name = name
         self.private_name = "_" + name
 
-    def __get__(self, instance: Any, owner: type | None = None) -> str:
+    def __get__(self, instance: Any, owner: type | None = None) -> Any:
         if instance is None:
             return self
         return getattr(instance, self.private_name)

@@ -21,7 +21,7 @@ def test_parse_and_create_valid():
 def test_parse_and_create_invalid_priority():
     line = "task1;desc;invalid;2026-03-23T10:50:00"
     
-    with pytest.raises(InvalidTaskData):
+    with pytest.raises(InvalidTaskData, match="Priority must be an integer"):
         _parse_and_create(line)
 
 
@@ -40,3 +40,12 @@ def test_parse_and_create_invalid_date():
     
     with pytest.raises(InvalidTaskData, match="Invalid datetime format"):
         _parse_and_create(line)
+
+
+def test_parse_and_create_empty_optional_dates():
+    line = "task1;desc;3;"
+
+    task = _parse_and_create(line)
+
+    assert isinstance(task.creation_date, datetime)
+    assert task.completion_date is None

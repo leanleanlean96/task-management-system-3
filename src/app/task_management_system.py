@@ -14,8 +14,8 @@ class TaskManagementSystem:
     def iter_tasks(self) -> Iterable[Task]:
             yield from self.task_queue
     
-    def iter_completed_tasks(self) -> Iterable[Task]:
-        yield from self.task_queue.filter_by_completion("Completed")
+    def iter_completed_tasks(self, status: str = "Completed") -> Iterable[Task]:
+        yield from self.task_queue.filter_by_completion(status)
 
     def iter_tasks_by_priority(self, priority: int) -> Iterable[Task]:
         yield from self.task_queue.filter_by_priority(priority)

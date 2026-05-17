@@ -1,3 +1,5 @@
+import uuid
+
 from typer.testing import CliRunner
 
 from src.cli import _build_sources, app
@@ -14,6 +16,26 @@ def test_read_help():
 def test_plugins():
     result = runner.invoke(app, ["plugins"])
     assert result.exit_code == 0
+
+def test_read_completed_zero_filters_not_completed(tmp_path):
+    todo_id = str(uuid.uuid4())
+    done_id = str(uuid.uuid4())
+    jsonl = tmp_path / "tasks.jsonl"
+    jsonl.write_text(
+        "\n".join(
+            [
+                f'{{"id": "{todo_id}", "title": "todo title", "description": "Desc", "priority": 3, "creation_date": "2026-03-23T10:00:00", "completion_date": null}}',
+                f'{{"id": "{done_id}", "title": "done title", "description": "Desc", "priority": 3, "creation_date": "2026-03-23T10:00:00", "completion_date": "2026-03-24T10:00:00"}}',
+            ]
+        )
+    )
+
+    result = runner.invoke(app, ["read", "--jsonl", str(jsonl), "--completed", "0"])
+
+    assert result.exit_code == 0
+    assert "todo title" in result.output
+    assert "done title" not in result.output
+
 
 
 def test_build_sources_stdin():

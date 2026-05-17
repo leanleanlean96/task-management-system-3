@@ -10,11 +10,7 @@ from src.contracts.task import Task
 
 @dataclass(frozen=True)
 class StdinSource:
-    """Reads new Tasks from a text stream (default is stdin).
-
-    Expected format per line, ';'-separated:
-        title;description;priority[;creation_date[;completion_date]]
-    """
+    """Reads tasks from stdin."""
 
     stream: TextIO = sys.stdin
     name: str = "stdin"
@@ -35,17 +31,22 @@ def _parse_and_create(line: str) -> Task:
         fields = [f.strip() for f in line.split(";")]
         title = fields[0]
         desc = fields[1]
-        priority = int(fields[2])
-        creation_date = datetime.fromisoformat(fields[3]) if len(fields) >= 4 else None
-        completion_date = (
-            datetime.fromisoformat(fields[4]) if len(fields) >= 5 else None
-        )
+        priority_raw = fields[2]
     except IndexError as e:
         raise InvalidTaskData(
             "Task must at least have title, description, priority to be created from stdin"
         ) from e
+
+    try:
+        priority = int(priority_raw)
     except ValueError as e:
-        raise InvalidTaskData("Invalid datetime format")
+        raise InvalidTaskData("Priority must be an integer") from e
+
+    try:
+        creation_date = _parse_optional_datetime(fields, 3)
+        completion_date = _parse_optional_datetime(fields, 4)
+    except ValueError as e:
+        raise InvalidTaskData("Invalid datetime format") from e
 
     return Task.create(
         title=title,
@@ -54,3 +55,9 @@ def _parse_and_create(line: str) -> Task:
         creation_date=creation_date,
         completion_date=completion_date,
     )
+
+
+def _parse_optional_datetime(fields: list[str], index: int) -> datetime | None:
+    if len(fields) <= index or not fields[index]:
+        return None
+    return datetime.fromisoformat(fields[index])
